@@ -44,14 +44,23 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
   /* メール内リンク等のパラメータ（mode、t など）はそのままアプリへ転送する */
   var target = APP_URL + location.search;
   document.getElementById('direct').href = target;
-  document.getElementById('fallback-close').addEventListener('click', function(){ fallback.style.display = 'none'; });
+  document.getElementById('fallback-close').addEventListener('click', function(){
+    fallback.style.display = 'none';
+    try { localStorage.setItem('owan2.fallback-dismissed', String(Date.now())); } catch(err) {}
+  });
   frame.src = target;
 
   var shellReady = false;
   function hideLoading(){ loading.classList.add('hide'); }
   frame.addEventListener('load', function(){ setTimeout(hideLoading, 400); });
   /* 一定時間たってもアプリから応答がなければ、直接リンクへの案内を出す */
-  setTimeout(function(){ if(!shellReady){ hideLoading(); fallback.style.display = 'block'; } }, 20000);
+  setTimeout(function(){
+    if(shellReady) return;
+    var dismissed = 0;
+    try { dismissed = Number(localStorage.getItem('owan2.fallback-dismissed') || 0); } catch(err) {}
+    if(Date.now() - dismissed < 24 * 60 * 60 * 1000) return;
+    hideLoading(); fallback.style.display = 'block';
+  }, 45000);
 
   /* アプリ（GAS）との連携：
      ログイン保持トークンをこの入口ページ側（安定オリジン）で預かる。
