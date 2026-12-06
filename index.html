@@ -20,12 +20,18 @@ a.open{display:block;background:linear-gradient(180deg,#ffc44d,#f2b33d);color:#1
 a.open:active{transform:translateY(1px)}
 p.note{margin:26px 0 0;font-size:12.5px;line-height:1.8;opacity:.75;text-align:left}
 </style>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <script>
 /* メール内リンク等でパラメータ付きで来た場合は、そのままアプリへ転送する */
 (function(){
+  var appUrl = 'https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec';
   if(location.search){
-    location.replace('https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec'+location.search);
+    location.replace(appUrl+location.search);
+    return;
   }
+  /* ボタンを押す前にGASを起こしておく（初回表示の待ち時間を減らす） */
+  try { fetch(appUrl, { mode: 'no-cors', credentials: 'omit' }).catch(function(){}); } catch(e) {}
 })();
 </script>
 </head>
