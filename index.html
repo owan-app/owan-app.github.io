@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>おわん売上管理</title>
-<link rel="icon" id="favicon-svg" href="icon.svg" type="image/svg+xml">
-<link rel="icon" id="favicon-png" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" id="favicon-svg" href="icon.svg?v=20261207" type="image/svg+xml">
+<link rel="icon" id="favicon-png" href="favicon-32.png?v=20261207" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261207" sizes="180x180">
+<link rel="manifest" href="manifest.webmanifest?v=20261207">
 <meta name="theme-color" content="#16283f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="おわん売上管理">
@@ -41,10 +41,11 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
   var LS_MODE = 'owan2.mode';
   /* 表示モード（おわん／SO）に合わせてタブのファビコンを切り替える。
      ホーム画面アイコンは追加時点のもの（おわん）で固定される仕様のため対象外 */
+  var ICON_V = '?v=20261207'; /* アイコン更新時はこの版数を上げる（ファビコンキャッシュ対策） */
   function applyFavicon(mode){
     var so = mode === 'staff';
-    document.getElementById('favicon-svg').href = so ? 'icon-so.svg' : 'icon.svg';
-    document.getElementById('favicon-png').href = so ? 'favicon-so-32.png' : 'favicon-32.png';
+    document.getElementById('favicon-svg').href = (so ? 'icon-so.svg' : 'icon.svg') + ICON_V;
+    document.getElementById('favicon-png').href = (so ? 'favicon-so-32.png' : 'favicon-32.png') + ICON_V;
   }
   try { applyFavicon(localStorage.getItem(LS_MODE) || 'owan'); } catch(err) {}
   var frame = document.getElementById('app');
