@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>おわん売上管理</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" id="favicon-svg" href="icon.svg" type="image/svg+xml">
+<link rel="icon" id="favicon-png" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16283f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="おわん売上管理">
@@ -35,6 +38,15 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
 (function(){
   var APP_URL = 'https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec';
   var LS_SESSION = 'owan2.session';
+  var LS_MODE = 'owan2.mode';
+  /* 表示モード（おわん／SO）に合わせてタブのファビコンを切り替える。
+     ホーム画面アイコンは追加時点のもの（おわん）で固定される仕様のため対象外 */
+  function applyFavicon(mode){
+    var so = mode === 'staff';
+    document.getElementById('favicon-svg').href = so ? 'icon-so.svg' : 'icon.svg';
+    document.getElementById('favicon-png').href = so ? 'favicon-so-32.png' : 'favicon-32.png';
+  }
+  try { applyFavicon(localStorage.getItem(LS_MODE) || 'owan'); } catch(err) {}
   var frame = document.getElementById('app');
   var loading = document.getElementById('loading');
   /* メール内リンク等のパラメータ（mode、t など）はそのままアプリへ転送する */
@@ -62,6 +74,9 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
       try { localStorage.setItem(LS_SESSION, String(d.token)); } catch(err) {}
     } else if(d.type === 'owan:clear-session'){
       try { localStorage.removeItem(LS_SESSION); } catch(err) {}
+    } else if(d.type === 'owan:mode' && (d.mode === 'staff' || d.mode === 'owan')){
+      try { localStorage.setItem(LS_MODE, d.mode); } catch(err) {}
+      applyFavicon(d.mode);
     }
   });
 })();
