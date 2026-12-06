@@ -21,8 +21,6 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
 #loading.hide{opacity:0;pointer-events:none}
 #loading h1{margin:0 0 10px;font-size:26px;letter-spacing:.06em}
 #loading p{margin:0;font-size:14px;opacity:.85}
-#fallback{position:fixed;left:0;right:0;bottom:0;z-index:3;display:none;background:rgba(10,22,38,.94);color:#fff;font-size:13px;line-height:1.7;padding:12px 16px calc(12px + env(safe-area-inset-bottom));text-align:center}
-#fallback a{color:#ffc44d;font-weight:700}
 </style>
 </head>
 <body>
@@ -33,34 +31,19 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
   </div>
 </div>
 <iframe id="app" title="おわん売上管理"></iframe>
-<div id="fallback">アプリが開けない時は、<a id="direct" href="#">こちらから直接開く</a>か、シークレットウィンドウ（プライベートブラウズ）でこのページを開いてみてください。<button id="fallback-close" style="margin-left:10px;background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:2px 10px">閉じる</button></div>
 <script>
 (function(){
   var APP_URL = 'https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec';
   var LS_SESSION = 'owan2.session';
   var frame = document.getElementById('app');
   var loading = document.getElementById('loading');
-  var fallback = document.getElementById('fallback');
   /* メール内リンク等のパラメータ（mode、t など）はそのままアプリへ転送する */
   var target = APP_URL + location.search;
-  document.getElementById('direct').href = target;
-  document.getElementById('fallback-close').addEventListener('click', function(){
-    fallback.style.display = 'none';
-    try { localStorage.setItem('owan2.fallback-dismissed', String(Date.now())); } catch(err) {}
-  });
   frame.src = target;
 
   var shellReady = false;
   function hideLoading(){ loading.classList.add('hide'); }
   frame.addEventListener('load', function(){ setTimeout(hideLoading, 400); });
-  /* 一定時間たってもアプリから応答がなければ、直接リンクへの案内を出す */
-  setTimeout(function(){
-    if(shellReady) return;
-    var dismissed = 0;
-    try { dismissed = Number(localStorage.getItem('owan2.fallback-dismissed') || 0); } catch(err) {}
-    if(Date.now() - dismissed < 24 * 60 * 60 * 1000) return;
-    hideLoading(); fallback.style.display = 'block';
-  }, 45000);
 
   /* アプリ（GAS）との連携：
      ログイン保持トークンをこの入口ページ側（安定オリジン）で預かる。
@@ -69,12 +52,10 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
     if(!/^https:\/\/(script\.google\.com|[a-z0-9-]*script\.googleusercontent\.com)$/.test(e.origin)) return;
     var d = e.data || {};
     shellReady = true;
-    fallback.style.display = 'none';
     if(d.type === 'owan:shell-ready'){
       shellReady = true;
       hideLoading();
-      fallback.style.display = 'none';
-      var tok = '';
+        var tok = '';
       try { tok = localStorage.getItem(LS_SESSION) || ''; } catch(err) {}
       if(tok && e.source) e.source.postMessage({ type: 'owan:session', token: tok }, e.origin);
     } else if(d.type === 'owan:store-session' && d.token){
