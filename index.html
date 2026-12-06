@@ -33,7 +33,7 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
   </div>
 </div>
 <iframe id="app" title="おわん売上管理"></iframe>
-<div id="fallback">アプリが開けない時は、<a id="direct" href="#">こちらから直接開く</a>か、シークレットウィンドウ（プライベートブラウズ）でこのページを開いてみてください。</div>
+<div id="fallback">アプリが開けない時は、<a id="direct" href="#">こちらから直接開く</a>か、シークレットウィンドウ（プライベートブラウズ）でこのページを開いてみてください。<button id="fallback-close" style="margin-left:10px;background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:2px 10px">閉じる</button></div>
 <script>
 (function(){
   var APP_URL = 'https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec';
@@ -44,6 +44,7 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
   /* メール内リンク等のパラメータ（mode、t など）はそのままアプリへ転送する */
   var target = APP_URL + location.search;
   document.getElementById('direct').href = target;
+  document.getElementById('fallback-close').addEventListener('click', function(){ fallback.style.display = 'none'; });
   frame.src = target;
 
   var shellReady = false;
@@ -56,8 +57,10 @@ body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic Pr
      ログイン保持トークンをこの入口ページ側（安定オリジン）で預かる。
      GAS側の保存場所はデプロイ更新で切り替わり、保持が消えてしまうため。 */
   window.addEventListener('message', function(e){
-    if(!/^https:\/\/(script\.google\.com|[a-z0-9-]+\.script\.googleusercontent\.com)$/.test(e.origin)) return;
+    if(!/^https:\/\/(script\.google\.com|[a-z0-9-]*script\.googleusercontent\.com)$/.test(e.origin)) return;
     var d = e.data || {};
+    shellReady = true;
+    fallback.style.display = 'none';
     if(d.type === 'owan:shell-ready'){
       shellReady = true;
       hideLoading();
