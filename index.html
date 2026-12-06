@@ -10,37 +10,68 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="おわん売上管理">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#16283f,#1f3a5c);color:#fff;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;padding:24px 16px}
-.box{width:100%;max-width:420px;text-align:center}
-h1{margin:0 0 8px;font-size:26px;letter-spacing:.06em}
-p.lead{margin:0 0 28px;font-size:14px;opacity:.85;line-height:1.7}
-a.open{display:block;background:linear-gradient(180deg,#ffc44d,#f2b33d);color:#14273c;text-decoration:none;font-size:19px;font-weight:800;padding:18px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-a.open:active{transform:translateY(1px)}
-p.note{margin:26px 0 0;font-size:12.5px;line-height:1.8;opacity:.75;text-align:left}
-</style>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
-<script>
-/* メール内リンク等でパラメータ付きで来た場合は、そのままアプリへ転送する */
-(function(){
-  var appUrl = 'https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec';
-  if(location.search){
-    location.replace(appUrl+location.search);
-    return;
-  }
-  /* ボタンを押す前にGASを起こしておく（初回表示の待ち時間を減らす） */
-  try { fetch(appUrl, { mode: 'no-cors', credentials: 'omit' }).catch(function(){}); } catch(e) {}
-})();
-</script>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#16283f;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#16283f}
+#loading{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#16283f,#1f3a5c);text-align:center;transition:opacity .3s}
+#loading.hide{opacity:0;pointer-events:none}
+#loading h1{margin:0 0 10px;font-size:26px;letter-spacing:.06em}
+#loading p{margin:0;font-size:14px;opacity:.85}
+#fallback{position:fixed;left:0;right:0;bottom:0;z-index:3;display:none;background:rgba(10,22,38,.94);color:#fff;font-size:13px;line-height:1.7;padding:12px 16px calc(12px + env(safe-area-inset-bottom));text-align:center}
+#fallback a{color:#ffc44d;font-weight:700}
+</style>
 </head>
 <body>
-<div class="box">
-  <h1>おわん売上管理</h1>
-  <p class="lead">スタッフ専用の入口ページです。</p>
-  <a class="open" href="https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec">アプリを開く</a>
-  <p class="note">このページをブックマーク、またはホーム画面に追加しておくと便利です。アプリが開けない時は、シークレットウィンドウ（プライベートブラウズ）でこのページを開いてみてください。</p>
+<div id="loading">
+  <div>
+    <h1>おわん売上管理</h1>
+    <p>読み込み中…</p>
+  </div>
 </div>
+<iframe id="app" title="おわん売上管理"></iframe>
+<div id="fallback">アプリが開けない時は、<a id="direct" href="#">こちらから直接開く</a>か、シークレットウィンドウ（プライベートブラウズ）でこのページを開いてみてください。</div>
+<script>
+(function(){
+  var APP_URL = 'https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec';
+  var LS_SESSION = 'owan2.session';
+  var frame = document.getElementById('app');
+  var loading = document.getElementById('loading');
+  var fallback = document.getElementById('fallback');
+  /* メール内リンク等のパラメータ（mode、t など）はそのままアプリへ転送する */
+  var target = APP_URL + location.search;
+  document.getElementById('direct').href = target;
+  frame.src = target;
+
+  var shellReady = false;
+  function hideLoading(){ loading.classList.add('hide'); }
+  frame.addEventListener('load', function(){ setTimeout(hideLoading, 400); });
+  /* 一定時間たってもアプリから応答がなければ、直接リンクへの案内を出す */
+  setTimeout(function(){ if(!shellReady){ hideLoading(); fallback.style.display = 'block'; } }, 20000);
+
+  /* アプリ（GAS）との連携：
+     ログイン保持トークンをこの入口ページ側（安定オリジン）で預かる。
+     GAS側の保存場所はデプロイ更新で切り替わり、保持が消えてしまうため。 */
+  window.addEventListener('message', function(e){
+    if(!/^https:\/\/(script\.google\.com|[a-z0-9-]+\.script\.googleusercontent\.com)$/.test(e.origin)) return;
+    var d = e.data || {};
+    if(d.type === 'owan:shell-ready'){
+      shellReady = true;
+      hideLoading();
+      fallback.style.display = 'none';
+      var tok = '';
+      try { tok = localStorage.getItem(LS_SESSION) || ''; } catch(err) {}
+      if(tok && e.source) e.source.postMessage({ type: 'owan:session', token: tok }, e.origin);
+    } else if(d.type === 'owan:store-session' && d.token){
+      try { localStorage.setItem(LS_SESSION, String(d.token)); } catch(err) {}
+    } else if(d.type === 'owan:clear-session'){
+      try { localStorage.removeItem(LS_SESSION); } catch(err) {}
+    }
+  });
+})();
+</script>
 </body>
 </html>
