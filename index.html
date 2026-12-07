@@ -36,7 +36,9 @@ body{margin:0;background:#000;color:#fff;font-family:"Hiragino Kaku Gothic ProN"
 <iframe id="app" title="おわん売上管理"></iframe>
 <script>
 (function(){
-  var APP_URL = 'https://script.google.com/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec';
+  /* /a/~/ 形式：複数Googleアカウントでログインしたブラウザでも
+     /macros/u/{番号}/ へ書き換わって404になる問題を回避する */
+  var APP_URL = 'https://script.google.com/a/~/macros/s/AKfycby6gj11PLixXnwkKMTPDg-Dh5jsSoTYKMgFvWv33y_0rIJNAIkvio4Zwg6B2nPDmPBQZA/exec';
   var LS_SESSION = 'owan2.session';
   var LS_MODE = 'owan2.mode';
   /* 表示モード（おわん／SO）に合わせてタブのファビコンを切り替える。
